@@ -17,7 +17,7 @@ class PruebaUsabilidadForm
             ->schema([
                 // 1. El User ID se llena solo con el usuario logueado
                 Hidden::make('user_id')
-                    ->default(auth()->id()),
+                    ->default(fn () => auth()->id()),
 
                 // 2. Selección de Método (Catálogo)
                 Select::make('metodo_id')

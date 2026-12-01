@@ -25,6 +25,7 @@ class TareaResource extends Resource
 
     // --- CONFIGURACIÓN DE MENÚ ---
     
+    protected static UnitEnum|string|null $navigationGroup = 'Evaluación UX';
     // Nombre en el menú
     protected static ?string $navigationLabel = 'Tareas del Plan';
 

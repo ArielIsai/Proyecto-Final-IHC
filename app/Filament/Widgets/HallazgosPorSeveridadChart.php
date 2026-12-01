@@ -10,11 +10,8 @@ class HallazgosPorSeveridadChart extends ChartWidget
 {
     use InteractsWithPageFilters;
     
-    // Título del gráfico (corregido sin la palabra 'static')
-    protected ?string $heading = 'Hallazgos UX por Severidad'; 
-    
-    // El sort = 2 hace que este gráfico aparezca debajo de las tarjetas de estadísticas
-    protected static ?int $sort = 1; 
+    protected ?string $heading = 'Hallazgos UX por Severidad';
+    protected static ?int $sort = 4; 
 
     protected function getData(): array
     {

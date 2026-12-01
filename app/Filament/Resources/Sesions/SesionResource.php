@@ -25,6 +25,7 @@ class SesionResource extends Resource
 
     // --- CONFIGURACIÓN DE MENÚ ---
     
+    protected static UnitEnum|string|null $navigationGroup = 'Evaluación UX';
     // Nombre limpio en el menú
     protected static ?string $navigationLabel = 'Sesiones de Prueba';
 

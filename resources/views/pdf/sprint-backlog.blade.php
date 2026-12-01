@@ -13,26 +13,26 @@
         }
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #6161FF;
+            border-bottom: 2px solid #4f46e5;
             padding-bottom: 10px;
             margin-bottom: 20px;
         }
         .title {
             font-size: 20pt;
             font-weight: bold;
-            color: #1a202c;
+            color: #0f172a;
             margin: 0;
         }
         .metadata {
             text-align: right;
             font-size: 9pt;
-            color: #718096;
+            color: #64748b;
         }
         .user-info {
             margin-bottom: 20px;
-            background: #f7fafc;
-            padding: 10px;
-            border-left: 4px solid #6161FF;
+            background: #f8fafc;
+            padding: 12px;
+            border-left: 4px solid #4f46e5;
             font-size: 10pt;
         }
         .content {

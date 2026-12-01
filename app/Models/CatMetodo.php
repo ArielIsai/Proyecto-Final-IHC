@@ -7,5 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 class CatMetodo extends Model
 {
     protected $table = 'cat_metodos';
+    public $timestamps = false;
     protected $fillable = ['nombre'];
 }

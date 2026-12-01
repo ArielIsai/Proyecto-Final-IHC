@@ -14,45 +14,38 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Inyectar tema HCI (Nielsen + Gestalt + WCAG AA) en todo el panel Filament
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            fn (): HtmlString => new HtmlString('
+                <link rel="stylesheet" href="' . asset('css/hci-theme.css') . '?v=' . filemtime(public_path('css/hci-theme.css')) . '">
+            '),
+        );
+
+        // Reconocimiento antes que recuerdo (Nielsen #6): ayuda rápida en Login
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+            fn (): HtmlString => new HtmlString('
+                <div style="margin-top:1.25rem;padding:0.875rem 1rem;border-radius:0.75rem;border:1px solid rgba(79,70,229,0.22);background:rgba(79,70,229,0.06);font-size:0.8125rem;line-height:1.45;">
+                    <div style="font-weight:700;color:#4f46e5;margin-bottom:0.25rem;">Acceso de demostración · Laboratorio IHC</div>
+                    <div><strong>Correo:</strong> <code>admin@hcilab.edu.ec</code> &nbsp;|&nbsp; <strong>Clave:</strong> <code>admin123</code></div>
+                </div>
+            '),
+        );
+
+        // Widget de accesibilidad web UserWay posicionado sin interferir con el contenido
         FilamentView::registerRenderHook(
             PanelsRenderHook::BODY_END,
             fn (): HtmlString => new HtmlString('
                 <script>
-                  (function(_u,s){
-                    var s=document.createElement("script");
-                    s.setAttribute("data-account","xJl5DgXWGL");
-                    s.setAttribute("src","https://cdn.userway.org/widget.js");
-                    /* Posición 1 es Bottom-Left */
-                    s.setAttribute("data-position","1"); 
+                  (function(){
+                    var s = document.createElement("script");
+                    s.setAttribute("data-account", "xJl5DgXWGL");
+                    s.setAttribute("src", "https://cdn.userway.org/widget.js");
+                    s.setAttribute("data-position", "2");
                     document.body.appendChild(s);
                   })();
                 </script>
-                
-                <style>
-                    /* FORZAR POSICIÓN Y VISIBILIDAD TOTAL */
-                    #userwayAccessibilityWidget, 
-                    .userway_buttons_wrapper,
-                    .u-btn {
-                        left: 80px !important;    /* Lo alejamos un poco más de la orilla para que no choque con el menú lateral */
-                        right: auto !important;
-                        bottom: 20px !important;
-                        top: auto !important;
-                        position: fixed !important; /* Asegura que flote sobre todo */
-                        z-index: 99999 !important;
-                        visibility: visible !important;
-                        opacity: 1 !important;
-                    }
-
-                    /* Evitar que el logo se vea cortado por el margen lateral de la página */
-                    body.fi-body {
-                        position: relative !important;
-                    }
-
-                    /* Ajuste extra para la cabecera (Topbar) */
-                    .fi-topbar-actions {
-                        margin-right: 2rem !important;
-                    }
-                </style>
             '),
         );
     }

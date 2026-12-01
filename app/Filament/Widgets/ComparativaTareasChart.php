@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Facades\DB;
+use App\Models\CatAplicativo;
 use App\Models\Tarea;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 
@@ -11,8 +12,8 @@ class ComparativaTareasChart extends ChartWidget
 {
     use InteractsWithPageFilters;
 
-    protected ?string $heading = 'Eficiencia: Errores por Tarea (JEP vs Maquita)';
-    protected static ?int $sort = 1;
+    protected ?string $heading = 'Eficiencia: Errores por Tarea y Aplicativo';
+    protected static ?int $sort = 3;
 
     protected function getData(): array
     {
@@ -23,57 +24,46 @@ class ComparativaTareasChart extends ChartWidget
             $tareasQuery->where('prueba_id', $pruebaId);
         }
         $tareas = $tareasQuery->get();
-        $labels = $tareas->pluck('codigo')->toArray(); 
+        $labels = $tareas->pluck('codigo')->toArray();
         $tareaIds = $tareas->pluck('id')->toArray();
 
-        $queryJep = DB::table('observaciones')
-            ->join('sesiones', 'observaciones.sesion_id', '=', 'sesiones.id')
-            ->where('sesiones.aplicativo_id', 1)
-            ->groupBy('sesiones.tarea_id')
-            ->select('sesiones.tarea_id', DB::raw('SUM(observaciones.errores) as total_errores'));
-            
-        if ($pruebaId) {
-            $queryJep->where('sesiones.prueba_id', $pruebaId);
-        }
-        
-        $rawJep = $queryJep->pluck('total_errores', 'tarea_id')->toArray();
+        $aplicativos = CatAplicativo::orderBy('id')->get();
+        $palette = [
+            ['bg' => '#2563eb', 'border' => '#1d4ed8'],
+            ['bg' => '#059669', 'border' => '#047857'],
+            ['bg' => '#7c3aed', 'border' => '#6d28d9'],
+            ['bg' => '#0284c7', 'border' => '#0369a1'],
+        ];
 
-        // Consultamos los errores de Maquita (Aplicativo ID: 2)
-        $queryMaquita = DB::table('observaciones')
-            ->join('sesiones', 'observaciones.sesion_id', '=', 'sesiones.id')
-            ->where('sesiones.aplicativo_id', 2)
-            ->groupBy('sesiones.tarea_id')
-            ->select('sesiones.tarea_id', DB::raw('SUM(observaciones.errores) as total_errores'));
+        $datasets = [];
+        foreach ($aplicativos as $idx => $app) {
+            $query = DB::table('observaciones')
+                ->join('sesiones', 'observaciones.sesion_id', '=', 'sesiones.id')
+                ->where('sesiones.aplicativo_id', $app->id)
+                ->groupBy('sesiones.tarea_id')
+                ->select('sesiones.tarea_id', DB::raw('SUM(observaciones.errores) as total_errores'));
 
-        if ($pruebaId) {
-            $queryMaquita->where('sesiones.prueba_id', $pruebaId);
-        }
+            if ($pruebaId) {
+                $query->where('sesiones.prueba_id', $pruebaId);
+            }
 
-        $rawMaquita = $queryMaquita->pluck('total_errores', 'tarea_id')->toArray();
+            $raw = $query->pluck('total_errores', 'tarea_id')->toArray();
+            $data = [];
+            foreach ($tareaIds as $id) {
+                $data[] = (int) ($raw[$id] ?? 0);
+            }
 
-        $dataJep = [];
-        $dataMaquita = [];
-
-        foreach ($tareaIds as $id) {
-            $dataJep[] = $rawJep[$id] ?? 0;
-            $dataMaquita[] = $rawMaquita[$id] ?? 0;
+            $c = $palette[$idx % count($palette)];
+            $datasets[] = [
+                'label' => $app->nombre,
+                'data' => $data,
+                'backgroundColor' => $c['bg'],
+                'borderColor' => $c['border'],
+            ];
         }
 
         return [
-            'datasets' => [
-                [
-                    'label' => 'Cooperativa JEP',
-                    'data' => $dataJep,
-                    'backgroundColor' => '#3b82f6', // Azul
-                    'borderColor' => '#2563eb',
-                ],
-                [
-                    'label' => 'Cooperativa Maquita',
-                    'data' => $dataMaquita,
-                    'backgroundColor' => '#f59e0b', // Naranja
-                    'borderColor' => '#d97706',
-                ],
-            ],
+            'datasets' => $datasets,
             'labels' => $labels,
         ];
     }

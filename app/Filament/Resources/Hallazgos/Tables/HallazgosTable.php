@@ -24,7 +24,7 @@ class HallazgosTable
                 TextColumn::make('severidad.nombre')
                     ->label('Severidad')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn (?string $state): string => match ($state) {
                         'Baja' => 'gray',
                         'Media' => 'warning',
                         'Alta' => 'danger',

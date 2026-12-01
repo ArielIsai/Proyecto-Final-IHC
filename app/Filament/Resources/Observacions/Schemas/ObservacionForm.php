@@ -57,28 +57,42 @@ class ObservacionForm
 
                 TextInput::make('eficacia')
                     ->numeric()
+                    ->minValue(0)
+                    ->maxValue(3)
                     ->label('Eficacia (0-3)')
+                    ->helperText('0 = No completó | 1 = Mucha ayuda | 2 = Poca ayuda | 3 = Sin ayuda')
                     ->default(null),
 
                 TextInput::make('eficiencia')
                     ->numeric()
-                    ->label('Eficiencia (1-5)')
+                    ->minValue(1)
+                    ->maxValue(4)
+                    ->label('Eficiencia (1-4)')
+                    ->helperText('1 = Muy ineficiente | 2 = Poco eficiente | 3 = Eficiente | 4 = Muy eficiente')
                     ->default(null),
 
                 TextInput::make('satisfaccion')
-                    ->label('Satisfacción (1-5)')
+                    ->label('Satisfacción Likert (1.0 - 5.0)')
                     ->numeric()
+                    ->minValue(1)
+                    ->maxValue(5)
+                    ->step(0.1)
+                    ->helperText('Escala de 1.0 (muy insatisfecho) a 5.0 (muy satisfecho)')
                     ->default(null),
 
                 TextInput::make('tiempo_seg')
-                    ->label('Tiempo (segundos)')
+                    ->label('Tiempo empleado (segundos)')
                     ->numeric()
+                    ->minValue(0)
+                    ->suffix('seg')
                     ->default(null),
 
                 TextInput::make('errores')
                     ->label('Número de errores')
                     ->required()
                     ->numeric()
+                    ->minValue(0)
+                    ->helperText('Clics erróneos y retrocesos durante la tarea')
                     ->default(0),
 
                 Textarea::make('comentarios')

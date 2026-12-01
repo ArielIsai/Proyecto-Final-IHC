@@ -62,7 +62,7 @@ class SesionForm
 
                 TextInput::make('moderador')
                     ->label('Moderador')
-                    ->default(auth()->user()->name)
+                    ->default(fn () => auth()->user()?->name ?? 'Moderador UX')
                     ->readOnly(),
             ]);
     }

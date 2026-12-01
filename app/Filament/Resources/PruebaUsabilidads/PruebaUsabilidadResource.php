@@ -26,7 +26,7 @@ class PruebaUsabilidadResource extends Resource
 
     // --- CONFIGURACIÓN DE MENÚ PRINCIPAL ---
 
-    // Este lo dejamos fuera de grupos para que sea el acceso directo principal
+    protected static UnitEnum|string|null $navigationGroup = 'Evaluación UX';
     protected static ?string $navigationLabel = 'Planes de Prueba';
 
     // Orden 1 para que sea lo primero que aparezca debajo de Dashboard

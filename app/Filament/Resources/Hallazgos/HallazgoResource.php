@@ -26,6 +26,7 @@ class HallazgoResource extends Resource
 
     // --- CONFIGURACIÓN DE MENÚ PROFESIONAL ---
     
+    protected static UnitEnum|string|null $navigationGroup = 'Evaluación UX';
     protected static ?string $navigationLabel = 'Hallazgos de Usabilidad';
     
     protected static ?string $modelLabel = 'Hallazgo';

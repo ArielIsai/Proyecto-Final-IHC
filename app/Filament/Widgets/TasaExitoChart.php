@@ -4,36 +4,47 @@ namespace App\Filament\Widgets;
 
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Facades\DB;
+use App\Models\CatAplicativo;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 
 class TasaExitoChart extends ChartWidget
 {
     use InteractsWithPageFilters;
 
-    protected ?string $heading = 'Eficacia: % de Éxito Final (Porcentaje)';
-    protected static ?int $sort = 2; 
+    protected ?string $heading = 'Eficacia: % de Éxito sin Ayuda por Aplicativo';
+    protected static ?int $sort = 4;
 
     protected function getData(): array
     {
         $pruebaId = $this->filters['prueba_id'] ?? null;
 
-        $apps = ['Cooperativa JEP', 'Cooperativa Maquita'];
-        $exitos = [];
+        $aplicativos = CatAplicativo::orderBy('id')->get();
+        if ($aplicativos->isEmpty()) {
+            return [
+                'datasets' => [['label' => 'Tasa de Éxito (%)', 'data' => [0], 'backgroundColor' => ['#2563eb']]],
+                'labels' => ['Sin aplicativos'],
+            ];
+        }
 
-        foreach ([1, 2] as $id) {
+        $palette = ['#2563eb', '#059669', '#7c3aed', '#0284c7', '#d97706'];
+        $labels = [];
+        $exitos = [];
+        $colors = [];
+
+        foreach ($aplicativos as $index => $app) {
             $queryTotal = DB::table('observaciones')
                 ->join('sesiones', 'observaciones.sesion_id', '=', 'sesiones.id')
-                ->where('sesiones.aplicativo_id', $id);
+                ->where('sesiones.aplicativo_id', $app->id);
 
             if ($pruebaId) {
                 $queryTotal->where('sesiones.prueba_id', $pruebaId);
             }
 
             $total = $queryTotal->count();
-            
+
             $queryCompletas = DB::table('observaciones')
                 ->join('sesiones', 'observaciones.sesion_id', '=', 'sesiones.id')
-                ->where('sesiones.aplicativo_id', $id)
+                ->where('sesiones.aplicativo_id', $app->id)
                 ->where('exito', 'Sí, sin ayuda');
 
             if ($pruebaId) {
@@ -42,7 +53,9 @@ class TasaExitoChart extends ChartWidget
 
             $completas = $queryCompletas->count();
 
+            $labels[] = $app->nombre;
             $exitos[] = $total > 0 ? round(($completas / $total) * 100, 2) : 0;
+            $colors[] = $palette[$index % count($palette)];
         }
 
         return [
@@ -50,24 +63,25 @@ class TasaExitoChart extends ChartWidget
                 [
                     'label' => 'Tasa de Éxito (%)',
                     'data' => $exitos,
-                    'backgroundColor' => ['#3b82f6', '#f59e0b'],
+                    'backgroundColor' => $colors,
                 ],
             ],
-            'labels' => $apps,
+            'labels' => $labels,
         ];
     }
 
     protected function getType(): string
     {
-        return 'polarArea'; // Un estilo circular muy elegante
+        return 'polarArea';
     }
 
     protected function getOptions(): array
     {
         return [
             'scales' => [
-                'y' => [
+                'r' => [
                     'beginAtZero' => true,
+                    'suggestedMax' => 100,
                 ],
             ],
         ];

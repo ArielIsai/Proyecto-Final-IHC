@@ -33,7 +33,7 @@ class ObservacionsTable
                 TextColumn::make('severidad.nombre')
                     ->label('Severidad')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn (?string $state): string => match ($state) {
                         'Baja' => 'gray',
                         'Media' => 'warning',
                         'Alta' => 'danger',
@@ -46,7 +46,7 @@ class ObservacionsTable
                 TextColumn::make('exito')
                     ->label('Resultado')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn (?string $state): string => match ($state) {
                         'Sí, sin ayuda' => 'success',
                         'No completó' => 'danger',
                         default => 'warning',

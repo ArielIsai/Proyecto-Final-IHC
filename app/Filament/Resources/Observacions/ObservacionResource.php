@@ -26,6 +26,7 @@ class ObservacionResource extends Resource
 
     // --- CONFIGURACIÓN DE MENÚ PROFESIONAL ---
     
+    protected static UnitEnum|string|null $navigationGroup = 'Evaluación UX';
     // Usamos el tipado seguro que le gusta a tu Symfony
     protected static ?string $navigationLabel = 'Observaciones';
     

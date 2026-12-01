@@ -38,8 +38,6 @@ class TareasTable
             ])
             ->filters([
                 //
-            ])->recordActions([
-                EditAction::make(),
             ])
             ->recordActions([
                 EditAction::make(),

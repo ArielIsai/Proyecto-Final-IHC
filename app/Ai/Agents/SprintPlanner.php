@@ -123,13 +123,47 @@ class SprintPlanner
     }
 
     /**
+     * Genera un borrador Markdown rápido para una prueba individual.
+     */
+    public function generateDraft(\App\Models\PruebaUsabilidad $prueba): string
+    {
+        $prueba->loadMissing(['tareas', 'hallazgos.severidad', 'hallazgos.prioridad']);
+
+        $tareasTexto = $prueba->tareas->isNotEmpty()
+            ? $prueba->tareas->map(fn ($t) => "- [{$t->codigo}] " . ($t->nombre ?: $t->escenario))->implode("\n")
+            : '- Sin tareas registradas.';
+
+        $hallazgosTexto = $prueba->hallazgos->isNotEmpty()
+            ? $prueba->hallazgos->map(fn ($h) => "- {$h->problema} (Severidad: " . ($h->severidad->nombre ?? 'N/A') . ", Prioridad: " . ($h->prioridad->nombre ?? 'N/A') . ")")->implode("\n")
+            : '- Sin hallazgos registrados.';
+
+        $response = $this->prompt(<<<PROMPT
+            Prueba: "{$prueba->nombre}" ({$prueba->producto})
+            Objetivo: {$prueba->objetivo}
+            Tareas:
+            {$tareasTexto}
+            Hallazgos detectados:
+            {$hallazgosTexto}
+
+            Tarea: Genera el Sprint Backlog completo en Markdown con Historias de Usuario, Tareas Técnicas, Story Points y Criterios de Aceptación.
+            PROMPT);
+
+        $markdown = $response['markdown'] ?? '';
+        if (!empty($response['synthesis'])) {
+            $markdown .= "\n\n---\n\n## Síntesis Estratégica\n\n" . $response['synthesis'];
+        }
+
+        return $markdown;
+    }
+
+    /**
      * Mapea los datos del aplicativo de forma compacta.
      */
     public function generateGlobalDraft(Collection $pruebas, string $nombreAplicativo): array
     {
         $consolidado = $pruebas->map(function ($prueba) {
             $plan = "P: {$prueba->nombre}\n";
-            $guia = $prueba->tareas ? $prueba->tareas->map(fn($t) => "- Tarea: {$t->nombre}")->implode("\n") : '';
+            $guia = $prueba->tareas ? $prueba->tareas->map(fn($t) => "- Tarea [{$t->codigo}]: " . ($t->nombre ?: $t->escenario))->implode("\n") : '';
             $sintesis = $prueba->hallazgos ? $prueba->hallazgos->map(fn($h) => "- H: {$h->problema} (Sev: " . ($h->severidad->nombre ?? 'N/A') . ")")->implode("\n") : '';
             
             return "{$plan}{$guia}\n{$sintesis}";

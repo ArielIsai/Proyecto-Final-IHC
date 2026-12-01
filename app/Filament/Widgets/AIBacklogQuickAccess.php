@@ -9,13 +9,15 @@ use App\Models\PruebaUsabilidad;
 use Filament\Actions\Action;
 use Filament\Forms\Components\MarkdownEditor;
 use App\Ai\Agents\SprintPlanner;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Tables\Columns\TextColumn;
+use Illuminate\Support\Str;
 
 class AIBacklogQuickAccess extends BaseWidget
 {
     protected static ?string $heading = 'Generación de Backlog con IA (Acceso Rápido)';
     
-    protected static ?int $sort = 1; 
+    protected static ?int $sort = 5; 
 
     protected int | string | array $columnSpan = 'full';
 
@@ -23,22 +25,23 @@ class AIBacklogQuickAccess extends BaseWidget
     {
         return $table
             ->query(
-                PruebaUsabilidad::query()->latest()->limit(5)
+                PruebaUsabilidad::query()->with('estado')->latest()->limit(5)
             )
             ->columns([
                 TextColumn::make('producto')
                     ->label('Producto')
-                    ->searchable(),
+                    ->searchable()
+                    ->weight('semibold'),
                 TextColumn::make('nombre')
                     ->label('Nombre de la Prueba')
                     ->description(fn (PruebaUsabilidad $record): string => $record->modulo ?? ''),
                 TextColumn::make('fecha')
                     ->label('Fecha')
-                    ->date(),
+                    ->date('d/m/Y'),
                 TextColumn::make('estado.nombre')
                     ->label('Estado')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn (?string $state): string => match ($state) {
                         'Planificada' => 'info',
                         'En curso' => 'warning',
                         'Completada' => 'success',
@@ -46,13 +49,13 @@ class AIBacklogQuickAccess extends BaseWidget
                         default => 'gray',
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Action::make('generateSprintBacklog')
                     ->label('Generar Backlog')
                     ->icon('heroicon-o-sparkles')
                     ->color('primary')
                     ->modalHeading('Borrador de Sprint Backlog Asistido por IA')
-                    ->modalDescription('Analizando Plan, Guía y Hallazgos...')
+                    ->modalDescription('Analizando Plan, Tareas y Hallazgos registrados...')
                     ->modalSubmitAction(false)
                     ->modalCancelAction(false)
                     ->form([
@@ -71,18 +74,25 @@ class AIBacklogQuickAccess extends BaseWidget
                             ->icon('heroicon-o-document-arrow-down')
                             ->action(function (array $data, $record) {
                                 return response()->streamDownload(function () use ($data) {
-                                    echo $data['backlog_content'];
+                                    echo $data['backlog_content'] ?? '';
                                 }, "Sprint-Backlog-{$record->id}.md");
                             }),
                         Action::make('exportPdf')
                             ->label('Descargar .PDF')
-                            ->color('danger')
+                            ->color('info')
                             ->icon('heroicon-o-document-text')
                             ->action(function (array $data, $record) {
-                                return response()->streamDownload(function () use ($data, $record) {
-                                    echo "SPRINT BACKLOG - UX TEST: {$record->producto}\n\n";
-                                    echo $data['backlog_content'];
-                                }, "Sprint-Backlog-{$record->id}.pdf");
+                                $htmlContent = Str::markdown(mb_convert_encoding((string) ($data['backlog_content'] ?? ''), 'UTF-8', 'UTF-8'));
+                                $pdf = Pdf::loadView('pdf.sprint-backlog', [
+                                    'content' => $htmlContent,
+                                    'aplicativo' => $record->producto,
+                                ]);
+
+                                return response()->streamDownload(function () use ($pdf) {
+                                    echo $pdf->output();
+                                }, "Sprint-Backlog-{$record->id}.pdf", [
+                                    'Content-Type' => 'application/pdf',
+                                ]);
                             }),
                     ]),
             ]);

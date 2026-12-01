@@ -11,8 +11,8 @@ class EstadisticasPorAplicativo extends ChartWidget
 {
     use InteractsWithPageFilters;
 
-    protected ?string $heading = 'Rendimiento: JEP vs Maquita';
-    protected static ?int $sort = 2; 
+    protected ?string $heading = 'Tiempo Promedio por Aplicativo (segundos)';
+    protected static ?int $sort = 3; 
 
     protected function getData(): array
     {

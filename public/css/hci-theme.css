@@ -1,0 +1,225 @@
+/* ==========================================================================
+   UXLab 360 - Sistema de Diseño HCI (Heurísticas de Nielsen, Gestalt y WCAG AA)
+   ========================================================================== */
+
+:root {
+    --hci-primary: #4f46e5;
+    --hci-primary-hover: #4338ca;
+    --hci-primary-soft: rgba(79, 70, 229, 0.10);
+    --hci-success: #059669;
+    --hci-warning: #d97706;
+    --hci-danger: #e11d48;
+    --hci-info: #0284c7;
+    --hci-surface: #ffffff;
+    --hci-bg: #f8fafc;
+    --hci-border: #e2e8f0;
+    --hci-text: #0f172a;
+    --hci-muted: #475569;
+    --hci-radius: 0.75rem;
+}
+
+.dark {
+    --hci-surface: #111827;
+    --hci-bg: #0b1120;
+    --hci-border: rgba(148, 163, 184, 0.18);
+    --hci-text: #f8fafc;
+    --hci-muted: #94a3b8;
+    --hci-primary-soft: rgba(99, 102, 241, 0.16);
+}
+
+/* 1. Fondo y tipografía limpia con números tabulares */
+body.fi-body {
+    background-color: var(--hci-bg) !important;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+}
+
+.fi-wi-stats-overview-stat-value,
+.fi-ta-cell,
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 2. Topbar translúcida y jerarquía visual */
+.fi-topbar {
+    backdrop-filter: blur(10px);
+    background-color: rgba(255, 255, 255, 0.88) !important;
+    border-bottom: 1px solid var(--hci-border) !important;
+}
+
+.dark .fi-topbar {
+    background-color: rgba(15, 23, 42, 0.85) !important;
+}
+
+.fi-topbar-actions {
+    margin-right: 1.25rem !important;
+}
+
+/* 3. Sidebar: Visibilidad del estado del sistema (Dónde estoy) */
+.fi-sidebar {
+    border-right: 1px solid var(--hci-border) !important;
+}
+
+.fi-sidebar-item-button {
+    border-radius: 0.625rem !important;
+    transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 2.35rem;
+}
+
+.fi-sidebar-item-active > .fi-sidebar-item-button {
+    background-color: var(--hci-primary-soft) !important;
+    box-shadow: inset 3px 0 0 0 var(--hci-primary);
+    font-weight: 600;
+}
+
+/* 4. Tarjetas, Secciones y KPIs (Principio Gestalt de Región Común) */
+.fi-section,
+.fi-wi-chart,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    border-radius: var(--hci-radius) !important;
+    border: 1px solid var(--hci-border) !important;
+    box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.12) !important;
+    border-color: rgba(79, 70, 229, 0.35) !important;
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-weight: 700 !important;
+    letter-spacing: -0.025em;
+}
+
+/* 5. Ley de Fitts y Accesibilidad WCAG: Botones y Foco por Teclado */
+.fi-btn {
+    border-radius: 0.625rem !important;
+    min-height: 2.375rem;
+    font-weight: 600 !important;
+    letter-spacing: 0.005em;
+    transition: all 0.15s ease;
+}
+
+.fi-btn:active {
+    transform: scale(0.98);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--hci-primary) !important;
+    outline-offset: 2px !important;
+}
+
+/* 6. Tablas legibles con alto contraste y filas diferenciadas */
+.fi-ta-header-cell {
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.04em;
+    color: var(--hci-muted) !important;
+}
+
+.fi-ta-row:hover {
+    background-color: rgba(79, 70, 229, 0.035) !important;
+}
+
+.dark .fi-ta-row:hover {
+    background-color: rgba(99, 102, 241, 0.08) !important;
+}
+
+/* 7. Inputs y Prevención de errores */
+.fi-input-wrp {
+    border-radius: 0.625rem !important;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+/* 8. Página de Login centrada y profesional */
+.fi-simple-layout {
+    background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.09), transparent 45%),
+                radial-gradient(circle at bottom left, rgba(2, 132, 199, 0.08), transparent 45%),
+                var(--hci-bg) !important;
+}
+
+.fi-simple-main {
+    border-radius: 1rem !important;
+    border: 1px solid var(--hci-border) !important;
+    box-shadow: 0 20px 35px -12px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* 9. Widget UserWay: visible sin obstruir botones ni barra lateral */
+#userwayAccessibilityWidget,
+.userway_buttons_wrapper,
+.u-btn {
+    left: auto !important;
+    right: 20px !important;
+    bottom: 20px !important;
+    top: auto !important;
+    position: fixed !important;
+    z-index: 9999 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* 10. Clases utilitarias HCI para componentes Blade personalizados */
+.hci-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+@media (max-width: 768px) {
+    .hci-stepper {
+        grid-template-columns: 1fr;
+    }
+}
+
+.hci-step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--hci-border);
+    background: var(--hci-surface);
+}
+
+.hci-step--active {
+    border-color: var(--hci-primary);
+    background: var(--hci-primary-soft);
+}
+
+.hci-step--done {
+    border-color: rgba(5, 150, 105, 0.45);
+    background: rgba(5, 150, 105, 0.08);
+}
+
+.hci-step-num {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.hci-step--active .hci-step-num {
+    background: var(--hci-primary);
+    color: #ffffff;
+}
+
+.hci-step--done .hci-step-num {
+    background: var(--hci-success);
+    color: #ffffff;
+}

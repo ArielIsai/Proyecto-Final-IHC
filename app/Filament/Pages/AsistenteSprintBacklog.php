@@ -26,11 +26,12 @@ class AsistenteSprintBacklog extends Page implements HasForms
 {
     use InteractsWithForms;
 
-    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-presentation-chart-bar';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-sparkles';
+    protected static \UnitEnum|string|null $navigationGroup = 'Inteligencia Artificial';
     protected static ?string $navigationLabel = 'Asistente de Backlog IA';
     protected static ?string $title = 'Asistente de Sprint Backlog Asistido por IA';
     protected static ?string $slug = 'asistente-sprint-backlog';
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     protected string $view = 'filament.pages.asistente-sprint-backlog';
 

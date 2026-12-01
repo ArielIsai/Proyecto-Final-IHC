@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PruebaUsabilidad;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Auth\Access\Attributes\Authorize;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,35 +18,36 @@ class BacklogExportController extends Controller
     #[Authorize('view', 'prueba')]
     public function exportMarkdown(Request $request, PruebaUsabilidad $prueba): Response
     {
-        $content = $request->input('content');
+        $content = (string) $request->input('content', '');
         $date = now()->format('Y-m-d');
         $filename = "Sprint-Backlog-" . Str::slug($prueba->producto) . "-{$date}.md";
 
         return response()->streamDownload(function () use ($content) {
             echo $content;
         }, $filename, [
-            'Content-Type' => 'text/markdown',
+            'Content-Type' => 'text/markdown; charset=UTF-8',
         ]);
     }
 
     /**
-     * Exporta el contenido a PDF.
-     * En una implementación real, aquí se usaría DomPDF, Browsershot o similar.
+     * Exporta el contenido a PDF usando DomPDF.
      */
     #[Authorize('view', 'prueba')]
     public function exportPdf(Request $request, PruebaUsabilidad $prueba): Response
     {
-        $content = $request->input('content');
+        $content = (string) $request->input('content', '');
         $date = now()->format('Y-m-d');
         $filename = "Sprint-Backlog-" . Str::slug($prueba->producto) . "-{$date}.pdf";
 
-        // Nota: Para fines del prototipo, retornamos un PDF simulado o el texto plano
-        // si no hay una librería de PDF instalada aún.
-        return response()->streamDownload(function () use ($content, $prueba) {
-            echo "SPRINT BACKLOG - UX TEST: {$prueba->producto}\n";
-            echo "Fecha: " . now()->toDateTimeString() . "\n";
-            echo "------------------------------------------\n\n";
-            echo $content;
+        $htmlContent = Str::markdown(mb_convert_encoding($content, 'UTF-8', 'UTF-8'));
+
+        $pdf = Pdf::loadView('pdf.sprint-backlog', [
+            'content' => $htmlContent,
+            'aplicativo' => $prueba->producto,
+        ]);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
         }, $filename, [
             'Content-Type' => 'application/pdf',
         ]);

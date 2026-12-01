@@ -32,8 +32,9 @@ class PruebaUsabilidadsTable
                     ->sortable(),
                 TextColumn::make('estado.nombre')
                     ->label('Estado')
+                    ->badge()
                     ->sortable()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn (?string $state): string => match ($state) {
                     'Planificada' => 'info',
                     'En curso' => 'warning',
                     'Completada' => 'success',

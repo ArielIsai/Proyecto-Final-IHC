@@ -17,6 +17,7 @@ return new class extends Migration
                   ->cascadeOnUpdate();
 
             $table->string('codigo', 10)->comment('Ej: T1, T2, T3');
+            $table->string('nombre')->default('')->comment('Nombre descriptivo de la tarea');
             $table->text('escenario');
             $table->text('resultado_esperado')->nullable();
             $table->string('metrica_principal')->nullable();

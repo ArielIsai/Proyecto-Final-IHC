@@ -19,6 +19,7 @@ class ParticipanteResource extends Resource
 {
     protected static ?string $model = Participante::class;
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
+    protected static \UnitEnum|string|null $navigationGroup = 'Evaluación UX';
     protected static ?string $navigationLabel = 'Participantes';
     protected static ?int $navigationSort = 5;
     protected static ?string $pluralModelLabel = 'Participantes';
