@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Completa UXLab 360 — Funcionamiento, Flujo, Pruebas y Caso Real YouTube</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #4f46e5;
+      --primary-soft: rgba(79, 70, 229, 0.10);
+      --info: #0284c7;
+      --info-soft: rgba(2, 132, 199, 0.10);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.10);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.10);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.10);
+      --radius: 14px;
+      --shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --border: rgba(148, 163, 184, 0.20);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --info-soft: rgba(14, 165, 233, 0.18);
+      --success-soft: rgba(16, 185, 129, 0.18);
+      --warning-soft: rgba(245, 158, 11, 0.18);
+      --danger-soft: rgba(244, 63, 94, 0.18);
+      --shadow: 0 8px 28px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Topbar fija (Visibilidad de navegación - Nielsen #1 y #7) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--info));
+      color: #fff;
+      font-size: 0.85rem;
+      letter-spacing: -0.5px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      transition: 0.15s ease;
+    }
+    .nav-links a:hover, .nav-links a:focus-visible {
+      background: var(--primary-soft);
+      color: var(--primary);
+      outline: none;
+    }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(2,132,199,0.08));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      line-height: 1.2;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 780px;
+      font-size: 1rem;
+    }
+
+    /* Secciones */
+    section {
+      margin-top: 34px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.35rem;
+      margin: 0 0 6px;
+    }
+    .section-sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+    .card p, .card li {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Pills & Semantic Colors */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); }
+    .pill-info    { background: var(--info-soft); color: var(--info); }
+    .pill-success { background: var(--success-soft); color: var(--success); }
+    .pill-warning { background: var(--warning-soft); color: var(--warning); }
+    .pill-danger  { background: var(--danger-soft); color: var(--danger); }
+
+    /* Code */
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      border: 1px solid #1e293b;
+    }
+    code {
+      font-family: Consolas, 'Fira Code', monospace;
+      background: var(--surface-soft);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.86em;
+    }
+    pre code { background: transparent; padding: 0; }
+
+    /* Diagrama de flujo */
+    .flow-track {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .flow-step {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .flow-step.info    { border-top-color: var(--info); }
+    .flow-step.success { border-top-color: var(--success); }
+    .flow-step.warning { border-top-color: var(--warning); }
+    .flow-step.danger  { border-top-color: var(--danger); }
+    .flow-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .flow-step h4 { margin: 0 0 6px; font-size: 0.96rem; }
+    .flow-step p  { margin: 0; font-size: 0.82rem; color: var(--muted); }
+
+    /* Tabs Interactivas para el Ejemplo YouTube */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Tablas */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-soft);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid var(--info);
+      background: var(--info-soft);
+      padding: 13px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 14px 0;
+      font-size: 0.9rem;
+    }
+    .callout.success { border-left-color: var(--success); background: var(--success-soft); }
+    .callout.warning { border-left-color: var(--warning); background: var(--warning-soft); }
+
+    /* Checklist interactiva */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .check-item input { margin-top: 4px; accent-color: var(--success); width: 16px; height: 16px; }
+    .check-item.checked span { text-decoration: line-through; opacity: 0.65; }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#inicio">
+      <span class="brand-badge">UX</span>
+      <span>UXLab 360 · Guía Oficial del Sistema</span>
+    </a>
+    <nav class="nav-links" aria-label="Secciones de la guía">
+      <a href="#que-es">Qué es</a>
+      <a href="#como-probar">Cómo iniciar y probar</a>
+      <a href="#flujo">Flujo completo</a>
+      <a href="#ejemplo-youtube">Caso real: YouTube</a>
+      <a href="#checklist">Checklist de prueba</a>
+    </nav>
+    <button class="theme-btn" id="toggleTheme" type="button">🌙 Modo Oscuro</button>
+  </div>
+</header>
+
+<main class="container" id="inicio">
+  <!-- HERO -->
+  <div class="hero">
+    <span class="hero-tag">Laravel 13 + Filament v4 + SQLite + IA</span>
+    <h1>Cómo funciona UXLab 360: Arquitectura, Flujo Completo y Caso Práctico en YouTube</h1>
+    <p>
+      Guía visual paso a paso para operar el sistema de evaluación de usabilidad (HCI / IHC), verificar sus métricas,
+      interpretar el Dashboard con reglas de Nielsen y ejecutar una prueba real completa paso a paso sobre una acción específica de <strong>YouTube</strong>.
+    </p>
+  </div>
+
+  <!-- 1. QUÉ ES Y ARQUITECTURA -->
+  <section id="que-es">
+    <h2 class="section-title">1. ¿Cómo funciona el sistema por dentro?</h2>
+    <p class="section-sub">
+      UXLab 360 centraliza el ciclo completo de un laboratorio de Interacción Humano-Computador (IHC): desde la definición de pruebas hasta la generación automatizada de un Sprint Backlog ágil.
+    </p>
+
+    <div class="grid-3">
+      <div class="card">
+        <span class="pill pill-info">Capa de Datos (SQLite + EF/Eloquent)</span>
+        <h3>Base relacional normalizada</h3>
+        <p>
+          Separa catálogos reutilizables (<code>cat_aplicativos</code>, <code>cat_metodos</code>, <code>cat_severidades</code>, etc.)
+          de las tablas operativas (<code>pruebas_usabilidad</code>, <code>tareas</code>, <code>participantes</code>, <code>sesiones</code>, <code>observaciones</code> y <code>hallazgos</code>).
+        </p>
+      </div>
+      <div class="card">
+        <span class="pill pill-primary">Panel Filament v4 (Interfaz HCI)</span>
+        <h3>Diseño basado en Nielsen &amp; Gestalt</h3>
+        <p>
+          Usa una paleta semántica estricta: <strong>Índigo</strong> para acciones principales, <strong>Esmeralda</strong> para guardado/éxito,
+          <strong>Azul Cielo</strong> para inspección/PDF, <strong>Ámbar</strong> para advertencias y <strong>Carmesí</strong> solo para acciones destructivas o errores críticos.
+        </p>
+      </div>
+      <div class="card">
+        <span class="pill pill-success">Módulo IA &amp; Exportación</span>
+        <h3>SprintPlanner + DomPDF + Monday</h3>
+        <p>
+          <code>App\Ai\Agents\SprintPlanner</code> recopila tus planes, tareas y hallazgos para redactar Historias de Usuario en Markdown/JSON,
+          previsualizarlas en PDF real con DomPDF o enviarlas a un tablero de Monday.com.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CÓMO INICIAR Y PROBAR -->
+  <section id="como-probar">
+    <h2 class="section-title">2. Cómo arrancar y probar el sistema en tu PC</h2>
+    <p class="section-sub">
+      Instrucciones exactas para levantar el servidor local con todas las extensiones activas (<code>pdo_sqlite</code>, <code>mbstring</code> e <code>intl</code>).
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Opción A: Lanzador automático (Recomendada)</h3>
+        <p>Abre la carpeta del proyecto y haz doble clic en:</p>
+        <pre><code>iniciar-servidor.bat</code></pre>
+        <p>Esto arranca el servidor desde <code>public/</code> usando PHP 8.5.10 y abre el puerto <code>127.0.0.1:8000</code>.</p>
+      </div>
+
+      <div class="card">
+        <h3>Opción B: Desde PowerShell / Terminal</h3>
+        <pre><code>cd "C:\Users\Ariel\OneDrive - UNIVERSIDAD TÉCNICA DE AMBATO\Escritorio\Grupo-HCI-2\public"
+C:\php\php.exe -d extension_dir="C:\php\ext" -d extension=php_pdo_sqlite.dll -d extension=php_sqlite3.dll -d extension=php_mbstring.dll -d extension=php_intl.dll -S 127.0.0.1:8000 "..\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php"</code></pre>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <strong>Acceso al sistema:</strong> Ingresa a <code>http://127.0.0.1:8000</code> (redirige a <code>/admin/login</code>).<br>
+      <strong>Usuario demo:</strong> <code>admin@hcilab.edu.ec</code> &nbsp;|&nbsp; <strong>Contraseña:</strong> <code>admin123</code>
+    </div>
+
+    <div class="callout warning">
+      <strong>Nota para pruebas con IA y Monday:</strong> El panel, gráficos y CRUDs funcionan al 100% sin internet. Si deseas probar la generación real con Gemini o envío a Monday, agrega en <code>.env</code>:
+      <code>GEMINI_API_KEY=...</code>, <code>MONDAY_API_TOKEN=...</code> y <code>MONDAY_BOARD_ID=...</code>.
+    </div>
+  </section>
+
+  <!-- 3. FLUJO OPERATIVO -->
+  <section id="flujo">
+    <h2 class="section-title">3. Flujo Operativo Completo (6 Etapas)</h2>
+    <p class="section-sub">
+      Este es el orden lógico recomendado para que todas las relaciones, filtros y métricas del Dashboard funcionen sin errores.
+    </p>
+
+    <div class="flow-track">
+      <div class="flow-step info">
+        <div class="flow-num">Etapa 1 · Catálogos</div>
+        <h4>Registrar Aplicativo</h4>
+        <p>En <strong>Catálogos → Aplicativos</strong> registras la app/web a evaluar (ej. YouTube).</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Etapa 2 · Planificación</div>
+        <h4>Plan, Tareas y Sujetos</h4>
+        <p>Creas el <strong>Plan de Prueba</strong>, defines sus <strong>Tareas</strong> (T1...) y registras <strong>Participantes</strong> (P1...).</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Etapa 3 · Ejecución</div>
+        <h4>Crear Sesión</h4>
+        <p>En <strong>Sesiones de Prueba</strong> vinculas: Plan + Participante + Tarea + Aplicativo.</p>
+      </div>
+      <div class="flow-step warning">
+        <div class="flow-num">Etapa 4 · Medición</div>
+        <h4>Anotar Observación</h4>
+        <p>Registras éxito, eficacia (0-3), eficiencia (1-4), Likert (1-5), segundos y errores.</p>
+      </div>
+      <div class="flow-step danger">
+        <div class="flow-num">Etapa 5 · Síntesis</div>
+        <h4>Documentar Hallazgos</h4>
+        <p>En <strong>Hallazgos de Usabilidad</strong> clasificas el problema, severidad, frecuencia y mejora.</p>
+      </div>
+      <div class="flow-step success">
+        <div class="flow-num">Etapa 6 · Decisión</div>
+        <h4>Dashboard e IA</h4>
+        <p>Analizas gráficos y matriz de éxito, y generas el <strong>Sprint Backlog</strong> en PDF / MD / Monday.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. EJEMPLO REAL CON YOUTUBE -->
+  <section id="ejemplo-youtube">
+    <h2 class="section-title">4. Ejemplo Real Paso a Paso: Evaluando YouTube</h2>
+    <p class="section-sub">
+      Vamos a probar una acción muy concreta en la plataforma <strong>YouTube</strong>:
+      <span class="pill pill-primary">Acción específica: "Buscar un video largo (&gt;20 min), guardarlo en una playlist privada nueva y activar subtítulos en español"</span>
+    </p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="paso1">1. Catálogo</button>
+      <button class="tab-btn" data-tab="paso2">2. Plan de Prueba</button>
+      <button class="tab-btn" data-tab="paso3">3. Tarea y Participante</button>
+      <button class="tab-btn" data-tab="paso4">4. Sesión y Observación</button>
+      <button class="tab-btn" data-tab="paso5">5. Hallazgo UX</button>
+      <button class="tab-btn" data-tab="paso6">6. Resultado Dashboard e IA</button>
+    </div>
+
+    <!-- PASO 1 -->
+    <div class="tab-panel active" id="paso1">
+      <div class="card">
+        <h3>Paso 1: Registrar YouTube en Catálogos → Aplicativos</h3>
+        <p>Ve al menú lateral izquierdo: <strong>Catálogos → Aplicativos</strong> (<code>/admin/cat-aplicativos</code>) y pulsa <strong>Crear Aplicativo</strong>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Campo del Formulario</th><th>Valor exacto a ingresar</th><th>Por qué</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Nombre *</strong></td><td><code>YouTube Web</code></td><td>Identificador que aparecerá en gráficos y sesiones.</td></tr>
+              <tr><td><strong>Url</strong></td><td><code>https://www.youtube.com</code></td><td>Referencia directa al aplicativo bajo prueba.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 2 -->
+    <div class="tab-panel" id="paso2">
+      <div class="card">
+        <h3>Paso 2: Crear el Plan de Prueba</h3>
+        <p>Ve a <strong>Evaluación UX → Planes de Prueba</strong> (<code>/admin/prueba-usabilidads</code>) y pulsa <strong>Crear Plan de Prueba</strong>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Campo</th><th>Valor exacto a ingresar</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Método de evaluación</strong></td><td><code>Pensamiento en voz alta (Think-Aloud)</code></td></tr>
+              <tr><td><strong>Estado de la prueba</strong></td><td><code>En curso</code></td></tr>
+              <tr><td><strong>Nombre del Plan de Prueba</strong></td><td><code>Evaluación UX YouTube: Listas y Subtítulos</code></td></tr>
+              <tr><td><strong>Producto</strong></td><td><code>YouTube Desktop Web</code></td></tr>
+              <tr><td><strong>Módulo/Sección evaluada</strong></td><td><code>Filtros de búsqueda, Reproductor y Guardar en Playlist</code></td></tr>
+              <tr><td><strong>Objetivo</strong></td><td><code>Medir tiempo, clics erróneos y claridad visual al filtrar videos largos, crear una playlist privada y activar subtítulos en español.</code></td></tr>
+              <tr><td><strong>Perfil de los Participantes</strong></td><td><code>Estudiantes y usuarios habituales de streaming (18-45 años).</code></td></tr>
+              <tr><td><strong>Fecha / Lugar / Duración</strong></td><td><code>02/12/2026</code> · <code>Laboratorio IHC</code> · <code>15 min</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 3 -->
+    <div class="tab-panel" id="paso3">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Paso 3A: Crear la Tarea específica (T1)</h3>
+          <p>Ve a <strong>Evaluación UX → Tareas del Plan</strong> (<code>/admin/tareas</code>):</p>
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><th>Plan de Prueba</th><td>Evaluación UX YouTube: Listas y Subtítulos</td></tr>
+                <tr><th>Nombre de la Tarea</th><td><code>Filtrar, guardar en playlist privada y activar subtítulos</code></td></tr>
+                <tr><th>Código</th><td><code>T1</code></td></tr>
+                <tr><th>Escenario</th><td><code>Busca un curso de "Clean Architecture" de más de 20 minutos usando el filtro de duración, guárdalo en una nueva lista llamada "Estudio 2026" con privacidad Privada, y activa subtítulos en español.</code></td></tr>
+                <tr><th>Métrica Principal</th><td><code>Tiempo (seg) y Clics erróneos</code></td></tr>
+                <tr><th>Criterio de Éxito</th><td><code>Completar en &lt;= 75 segundos con &lt;= 2 errores</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Paso 3B: Registrar al Participante (P1)</h3>
+          <p>Ve a <strong>Evaluación UX → Participantes</strong> (<code>/admin/participantes</code>):</p>
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><th>Plan de Prueba</th><td>Evaluación UX YouTube: Listas y Subtítulos</td></tr>
+                <tr><th>Código</th><td><code>P1</code></td></tr>
+                <tr><th>Perfil</th><td><code>Estudiante de Software</code></td></tr>
+                <tr><th>Experiencia previa</th><td><code>Usa YouTube diario, rara vez crea playlists</code></td></tr>
+                <tr><th>Edad</th><td><code>21</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 4 -->
+    <div class="tab-panel" id="paso4">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Paso 4A: Crear la Sesión</h3>
+          <p>Ve a <strong>Evaluación UX → Sesiones de Prueba</strong> (<code>/admin/sesions</code>):</p>
+          <ul>
+            <li><strong>Plan de Prueba:</strong> Evaluación UX YouTube: Listas y Subtítulos</li>
+            <li><strong>Participante:</strong> <code>P1</code></li>
+            <li><strong>Tarea a evaluar:</strong> <code>T1</code></li>
+            <li><strong>Aplicativo evaluado:</strong> <code>YouTube Web</code></li>
+            <li><strong>Fecha y Hora:</strong> <code>02/12/2026 09:30</code></li>
+          </ul>
+          <div class="callout">
+            <strong>Regla en vivo (qué pasó al observar a P1 en YouTube):</strong><br>
+            1) P1 buscó el video, tardó 12s en hallar el botón <strong>Filtros → Más de 20 minutos</strong>.<br>
+            2) Al abrir el video, hizo clic por error en <em>Compartir</em> y en el menú <em>⋯</em> antes de notar el icono de <strong>Guardar</strong> (2 clics erróneos).<br>
+            3) En el modal de playlists creó <code>Estudio 2026</code> pero casi la deja en <em>Pública</em> por defecto (1 retroceso).<br>
+            4) Activó subtítulos <code>CC</code> → ⚙️ → Subtítulos → Traducción automática → Español. Tiempo total: <strong>84 segundos</strong>.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Paso 4B: Registrar la Observación</h3>
+          <p>Ve a <strong>Evaluación UX → Observaciones</strong> (<code>/admin/observacions</code>):</p>
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><th>Sesión del Participante</th><td><code>Sesión #... | P1 | T1 | YouTube Web</code></td></tr>
+                <tr><th>Nivel de Severidad</th><td><span class="pill pill-warning">Media</span></td></tr>
+                <tr><th>Estado de Finalización</th><td><span class="pill pill-warning">Sí, con poca ayuda</span></td></tr>
+                <tr><th>Eficacia (0-3)</th><td><code>2</code> (logrado con poca ayuda)</td></tr>
+                <tr><th>Eficiencia (1-4)</th><td><code>2</code> (poco eficiente: superó los 75s)</td></tr>
+                <tr><th>Satisfacción Likert</th><td><code>3.6</code> / 5.0</td></tr>
+                <tr><th>Tiempo empleado</th><td><code>84</code> seg</td></tr>
+                <tr><th>Número de errores</th><td><code>3</code></td></tr>
+                <tr><th>Problema detectado</th><td><code>El botón "Guardar" suele quedar oculto dentro del menú "⋯" en pantallas medianas y la privacidad por defecto no resalta el riesgo de dejar la lista Pública.</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 5 -->
+    <div class="tab-panel" id="paso5">
+      <div class="card">
+        <h3>Paso 5: Consolidar el Hallazgo de Usabilidad</h3>
+        <p>Ve a <strong>Evaluación UX → Hallazgos de Usabilidad</strong> (<code>/admin/hallazgos</code>) y registra la oportunidad de mejora:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Campo</th><th>Valor ingresado</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Plan de Prueba</strong></td><td>Evaluación UX YouTube: Listas y Subtítulos</td></tr>
+              <tr><td><strong>Nivel de Severidad</strong></td><td><span class="pill pill-warning">Media</span> (o <span class="pill pill-danger">Alta</span> si afecta a varios usuarios)</td></tr>
+              <tr><td><strong>Prioridad de Solución</strong></td><td><code>Alta</code></td></tr>
+              <tr><td><strong>Estado del Hallazgo</strong></td><td><code>Identificado</code></td></tr>
+              <tr><td><strong>Descripción del Problema</strong></td><td><code>Baja descubribilidad del botón "Guardar en lista" (oculto tras menú de tres puntos) y visibilidad insuficiente del selector de privacidad al crear playlist.</code></td></tr>
+              <tr><td><strong>Evidencia / Notas</strong></td><td><code>P1 cometió 3 clics erróneos y tardó 84s; estuvo a punto de crear una lista pública por error (Heurística #5 Prevención de errores y #6 Reconocimiento antes que recuerdo).</code></td></tr>
+              <tr><td><strong>Frecuencia (%)</strong></td><td><code>75% (3/4 usuarios)</code></td></tr>
+              <tr><td><strong>Recomendación de Mejora</strong></td><td><code>Mostrar el botón "Guardar" con etiqueta visible en la barra principal de acciones y exigir selección explícita o etiqueta destacada de privacidad ("Privada / Pública") al crear una lista.</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 6 -->
+    <div class="tab-panel" id="paso6">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Paso 6A: Ver impacto en el Escritorio (Dashboard)</h3>
+          <p>Vuelve a <strong>Escritorio</strong> (<code>/admin</code>) y en el filtro superior elige <strong>Evaluación UX YouTube: Listas y Subtítulos</strong>:</p>
+          <ul>
+            <li><strong>KPIs superiores:</strong> Mostrarán <code>1</code> tarea exitosa, <code>84.00 seg</code> de tiempo promedio, <code>3</code> errores totales y <code>1</code> hallazgo detectado.</li>
+            <li><strong>Gráficos:</strong> <em>Tiempo Promedio por Aplicativo</em> y <em>Errores por Tarea</em> mostrarán la barra de <code>YouTube Web</code> automáticamente (sin código extra).</li>
+            <li><strong>Matriz de Participantes:</strong> Mostrará a <code>P1</code> en la columna <code>T1</code> con badge ámbar <strong>◐ Ayuda</strong> y su barra de éxito en <code>100%</code> (completada).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Paso 6B: Generar el Sprint Backlog con IA</h3>
+          <p>Ve a <strong>Inteligencia Artificial → Asistente de Backlog IA</strong> (<code>/admin/asistente-sprint-backlog</code>):</p>
+          <ol style="padding-left:18px; margin-top:6px;">
+            <li><strong>Paso 1 del Stepper:</strong> Selecciona <code>YouTube Web</code>.</li>
+            <li><strong>Paso 2:</strong> Pulsa <strong>Generar Backlog Global con IA</strong> (la IA sintetizará historias técnicas como <em>"US-01: Promover botón Guardar fuera del menú colapsado"</em> y <em>"US-02: Advertencia preventiva en privacidad de Playlist"</em>).</li>
+            <li><strong>Paso 3:</strong> Pulsa <strong>Guardar en Historial</strong> (verde), revisa en <strong>Vista Previa PDF</strong> (azul) o descarga el reporte en <code>.PDF</code> o <code>.MD</code>.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CHECKLIST DE VERIFICACIÓN -->
+  <section id="checklist">
+    <h2 class="section-title">5. Checklist Rápida para Probar Todo el Sistema</h2>
+    <p class="section-sub">Marca cada casilla mientras pruebas la aplicación en vivo para validar que todo funciona sin errores:</p>
+
+    <div class="grid-2">
+      <div>
+        <label class="check-item"><input type="checkbox" /><span>Iniciar sesión en <code>http://127.0.0.1:8000/admin/login</code> con <code>admin@hcilab.edu.ec</code> / <code>admin123</code>.</span></label>
+        <label class="check-item"><input type="checkbox" /><span>Comprobar que el Dashboard carga KPIs, 4 gráficos, matriz de participantes y tabla de Acceso Rápido IA.</span></label>
+        <label class="check-item"><input type="checkbox" /><span>Filtrar por un Plan de Prueba arriba y verificar que los widgets y la matriz se actualizan en vivo.</span></label>
+        <label class="check-item"><input type="checkbox" /><span>Crear <code>YouTube Web</code> en <strong>Catálogos → Aplicativos</strong> (verifica que guarda sin error de timestamps).</span></label>
+      </div>
+      <div>
+        <label class="check-item"><input type="checkbox" /><span>Crear el Plan, la Tarea <code>T1</code> (con campo Nombre) y el Participante <code>P1</code>.</span></label>
+        <label class="check-item"><input type="checkbox" /><span>Registrar la Sesión y su Observación validando los límites de prevención de errores (Eficacia 0–3, Eficiencia 1–4).</span></label>
+        <label class="check-item"><input type="checkbox" /><span>Crear el Hallazgo y verificar su badge semántico de severidad en la tabla.</span></label>
+        <label class="check-item"><input type="checkbox" /><span>Abrir <strong>Asistente de Backlog IA</strong>, seleccionar un aplicativo con historial y probar <strong>Vista Previa PDF</strong> y <strong>Descargar .PDF</strong>.</span></label>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    UXLab 360 · Guía interactiva de operación y pruebas HCI — Generada para el proyecto Grupo-HCI-2 (Diciembre 2026)
+  </footer>
+</main>
+
+<script>
+  // Cambio de tema Claro / Oscuro persistente
+  const toggleBtn = document.getElementById('toggleTheme');
+  const savedTheme = localStorage.getItem('uxlab_guide_theme');
+  if (savedTheme === 'dark') {
+    document.body.classList.add('dark');
+    toggleBtn.textContent = '☀️ Modo Claro';
+  }
+  toggleBtn.addEventListener('click', () => {
+    const isDark = document.body.classList.toggle('dark');
+    toggleBtn.textContent = isDark ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
+    localStorage.setItem('uxlab_guide_theme', isDark ? 'dark' : 'light');
+  });
+
+  // Tabs del caso práctico YouTube
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      tabPanels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Checklist visual interactiva
+  document.querySelectorAll('.check-item input').forEach(chk => {
+    chk.addEventListener('change', () => {
+      chk.closest('.check-item').classList.toggle('checked', chk.checked);
+    });
+  });
+</script>
+
+</body>
+</html>
